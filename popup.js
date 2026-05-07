@@ -8,70 +8,43 @@ document.addEventListener('DOMContentLoaded', () => {
   const tokenStatus = document.getElementById('tokenStatus');
   const lastCaptureEl = document.getElementById('lastCapture');
   const gistIdEl = document.getElementById('gistId');
+  const webhookStatusEl = document.getElementById('webhookStatus');
 
-  // Load current status
   loadStatus();
 
-  // Save token button
   saveTokenBtn.addEventListener('click', async () => {
     const token = githubTokenInput.value.trim();
-    
-    if (!token) {
-      showStatus(tokenStatus, 'Please enter a token', 'error');
-      return;
-    }
-
     saveTokenBtn.disabled = true;
     saveTokenBtn.textContent = 'Saving...';
-
     try {
-      const response = await chrome.runtime.sendMessage({
-        action: 'setToken',
-        token: token
-      });
-
-      if (response.success) {
-        showStatus(tokenStatus, 'Token saved successfully!', 'success');
-        githubTokenInput.value = '';
-        loadStatus();
-      }
-    } catch (error) {
-      showStatus(tokenStatus, 'Error: ' + error.message, 'error');
+      const resp = await chrome.runtime.sendMessage({ action: 'setConfig', config: { githubToken: token, gistFilename: 'walmart-cookies.json' } });
+      if (resp.success) showStatus(tokenStatus, 'Token saved!', 'success');
+    } catch (e) {
+      showStatus(tokenStatus, e.message, 'error');
     } finally {
       saveTokenBtn.disabled = false;
       saveTokenBtn.textContent = 'Save Token';
     }
   });
 
-  // Capture button
   captureBtn.addEventListener('click', async () => {
     captureBtn.disabled = true;
     captureBtn.textContent = 'Capturing...';
-    captureStatus.className = 'status';
     captureStatus.textContent = '';
-
     try {
-      const response = await chrome.runtime.sendMessage({
-        action: 'captureCookies'
-      });
-
-      if (response.success) {
-        showStatus(captureStatus, `Captured ${response.cookieCount} cookies at ${response.timestamp}`, 'success');
-        lastCaptureEl.textContent = new Date(response.timestamp).toLocaleString();
-        
-        // Save last capture time
-        const config = await chrome.storage.local.get('config');
-        if (config.config) {
-          config.config.lastCapture = response.timestamp;
-          await chrome.storage.local.set({ config: config.config });
-        }
-        
-        loadStatus();
+      const resp = await chrome.runtime.sendMessage({ action: 'capture' });
+      if (resp.success) {
+        const parts = [];
+        parts.push(`${resp.cookieCount} cookies`);
+        if (resp.webhookOk) parts.push('webhook ✓');
+        if (resp.gistOk) parts.push('gist ✓');
+        showStatus(captureStatus, `Done: ${parts.join(', ')}`, 'success');
+        lastCaptureEl.textContent = new Date(resp.payload.timestamp).toLocaleString();
       } else {
-        showStatus(captureStatus, response.error || 'Unknown error', 'error');
+        showStatus(captureStatus, resp.error || 'Failed', 'error');
       }
-    } catch (error) {
-      showStatus(captureStatus, 'Error: ' + error.message, 'error');
+    } catch (e) {
+      showStatus(captureStatus, e.message, 'error');
     } finally {
       captureBtn.disabled = false;
       captureBtn.textContent = 'Capture Cookies';
@@ -80,20 +53,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function loadStatus() {
     try {
-      const response = await chrome.runtime.sendMessage({ action: 'getStatus' });
-      
-      tokenStatusEl.textContent = response.hasToken ? 'Yes ✓' : 'No ✗';
-      lastCaptureEl.textContent = response.lastCapture 
-        ? new Date(response.lastCapture).toLocaleString() 
-        : 'Never';
-      gistIdEl.textContent = response.gistId || '—';
-    } catch (error) {
-      console.error('Error loading status:', error);
+      const resp = await chrome.runtime.sendMessage({ action: 'getStatus' });
+      tokenStatus.textContent = resp.hasGithubToken ? 'GitHub: ✓' : 'GitHub: ✗ (optional)';
+      gistIdEl.textContent = resp.gistId || '—';
+      webhookStatusEl.textContent = 'Webhook: configured ✓';
+    } catch (e) {
+      console.error(e);
     }
   }
 
-  function showStatus(element, message, type) {
-    element.textContent = message;
-    element.className = `status ${type}`;
+  function showStatus(el, msg, type) {
+    el.textContent = msg;
+    el.className = 'status ' + type;
   }
 });
