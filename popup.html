@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Walmart Cookie Capture</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      width: 320px;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .header img {
+      width: 32px;
+      height: 32px;
+    }
+    
+    h1 {
+      font-size: 16px;
+      color: #333;
+    }
+    
+    .section {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .section h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 12px;
+    }
+    
+    .input-group {
+      margin-bottom: 12px;
+    }
+    
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    
+    .input-group input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    
+    .input-group input:focus {
+      outline: none;
+      border-color: #0071ce;
+    }
+    
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #0071ce;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    button:hover {
+      background: #005da5;
+    }
+    
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    
+    .status {
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+    
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      display: block;
+    }
+    
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      display: block;
+    }
+    
+    .status.info {
+      background: #d1ecf1;
+      color: #0c5460;
+      display: block;
+    }
+    
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .info-row:last-child {
+      border-bottom: none;
+    }
+    
+    .info-label {
+      color: #666;
+    }
+    
+    .info-value {
+      color: #333;
+      font-weight: 500;
+    }
+    
+    .token-warning {
+      font-size: 11px;
+      color: #856404;
+      background: #fff3cd;
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="icon.png" alt="Cookie" onerror="this.style.display='none'">
+    <h1>Walmart Cookie Capture</h1>
+  </div>
+  
+  <div class="section">
+    <h2>Configuration</h2>
+    <div class="input-group">
+      <label for="githubToken">GitHub Personal Access Token</label>
+      <input type="password" id="githubToken" placeholder="ghp_...">
+    </div>
+    <button id="saveToken">Save Token</button>
+    <div id="tokenStatus" class="status"></div>
+    <div class="token-warning">
+      Token needs 'gist' scope. Create at: GitHub Settings → Developer settings → Personal access tokens
+    </div>
+  </div>
+  
+  <div class="section">
+    <h2>Capture</h2>
+    <button id="captureBtn">Capture Cookies</button>
+    <div id="captureStatus" class="status"></div>
+  </div>
+  
+  <div class="section">
+    <h2>Status</h2>
+    <div class="info-row">
+      <span class="info-label">Token Configured:</span>
+      <span class="info-value" id="tokenStatus">—</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Last Capture:</span>
+      <span class="info-value" id="lastCapture">Never</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">Gist ID:</span>
+      <span class="info-value" id="gistId">—</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

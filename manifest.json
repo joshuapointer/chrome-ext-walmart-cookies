@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Walmart Cookie Capture",
+  "version": "1.0.0",
+  "description": "Captures Walmart.com session cookies and pushes to GitHub Gist",
+  "permissions": ["cookies", "activeTab", "scripting", "storage"],
+  "host_permissions": ["https://*.walmart.com/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "128": "icon.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "128": "icon.png"
+  }
+}
